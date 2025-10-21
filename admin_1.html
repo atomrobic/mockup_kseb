@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication & Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --gray-light: #adb5bd;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .section:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .section-subtitle {
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .template-card {
+            border: 1px solid #eaeaea;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-5px);
+        }
+
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .template-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .template-type {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .email-type {
+            background-color: #e8f4fd;
+            color: var(--primary);
+        }
+
+        .sms-type {
+            background-color: #e8f8f0;
+            color: var(--success);
+        }
+
+        .whatsapp-type {
+            background-color: #e8f8e8;
+            color: #25D366;
+        }
+
+        .template-content {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 15px;
+            height: 80px;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .template-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: #e8f4fd;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #3aa8d0;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c5303c;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: var(--border-radius);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .chart-placeholder {
+            height: 250px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .audit-trail {
+            margin-top: 20px;
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .audit-table th, .audit-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .audit-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: #e8f8f0;
+            color: #2ecc71;
+        }
+
+        .status-warning {
+            background-color: #fef5e7;
+            color: #f39c12;
+        }
+
+        .status-danger {
+            background-color: #fdedec;
+            color: var(--danger);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 14px;
+            margin-top: 30px;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .export-actions {
+                flex-direction: column;
+            }
+            
+            .export-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .user-info span {
+                display: none;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background-color: var(--success);
+        }
+
+        .toast.error {
+            background-color: var(--danger);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-broadcast-tower"></i>
+                <h1>Communication & Analytics</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <span>John Doe</span>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <i class="fas fa-envelope" style="color: var(--primary); font-size: 24px;"></i>
+                <div class="stat-value">1,247</div>
+                <div class="stat-label">Emails Sent</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-sms" style="color: var(--success); font-size: 24px;"></i>
+                <div class="stat-value">892</div>
+                <div class="stat-label">SMS Sent</div>
+            </div>
+            <div class="stat-card">
+                <i class="fab fa-whatsapp" style="color: #25D366; font-size: 24px;"></i>
+                <div class="stat-value">543</div>
+                <div class="stat-label">WhatsApp Sent</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line" style="color: var(--warning); font-size: 24px;"></i>
+                <div class="stat-value">2,682</div>
+                <div class="stat-label">Total Visitors</div>
+            </div>
+        </div>
+
+        <!-- Notifications & Communication Templates Section -->
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><i class="fas fa-comment-alt"></i> Notifications & Communication Templates</h2>
+                    <p class="section-subtitle">Configure automated system messages for various events</p>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="email">Email Templates</div>
+                <div class="tab" data-tab="sms">SMS Templates</div>
+                <div class="tab" data-tab="whatsapp">WhatsApp Templates</div>
+            </div>
+
+            <div class="tab-content active" id="email-tab">
+                <div class="template-grid">
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Submission Confirmation</div>
+                            <div class="template-type email-type">Email</div>
+                        </div>
+                        <div class="template-content">
+                            Dear {visitor_name},<br><br>
+                            Your visit request has been submitted successfully. Your reference number is {reference_number}.<br><br>
+                            We will notify you once it's approved.<br><br>
+                            Regards,<br>
+                            {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Approval Notification</div>
+                            <div class="template-type email-type">Email</div>
+                        </div>
+                        <div class="template-content">
+                            Dear {visitor_name},<br><br>
+                            Great news! Your visit request has been approved.<br><br>
+                            Visit Date: {visit_date}<br>
+                            Host: {host_name}<br><br>
+                            Please bring a valid ID for verification.<br><br>
+                            Regards,<br>
+                            {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Expiry Reminder</div>
+                            <div class="template-type email-type">Email</div>
+                        </div>
+                        <div class="template-content">
+                            Dear {visitor_name},<br><br>
+                            Your access pass will expire in {days_remaining} days.<br><br>
+                            Please renew your pass to avoid disruption.<br><br>
+                            Regards,<br>
+                            {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Renewal Notification</div>
+                            <div class="template-type email-type">Email</div>
+                        </div>
+                        <div class="template-content">
+                            Dear {visitor_name},<br><br>
+                            Your access pass has been successfully renewed.<br><br>
+                            New Expiry Date: {new_expiry_date}<br><br>
+                            Thank you for keeping your credentials up to date.<br><br>
+                            Regards,<br>
+                            {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Rejection Notification</div>
+                            <div class="template-type email-type">Email</div>
+                        </div>
+                        <div class="template-content">
+                            Dear {visitor_name},<br><br>
+                            We regret to inform you that your visit request has been declined.<br><br>
+                            Reason: {rejection_reason}<br><br>
+                            Please contact {contact_person} for more information.<br><br>
+                            Regards,<br>
+                            {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="sms-tab">
+                <div class="template-grid">
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Submission SMS</div>
+                            <div class="template-type sms-type">SMS</div>
+                        </div>
+                        <div class="template-content">
+                            Your visit request has been submitted. Ref: {reference_number}. We'll notify you once approved. - {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Approval SMS</div>
+                            <div class="template-type sms-type">SMS</div>
+                        </div>
+                        <div class="template-content">
+                            Your visit request approved! Date: {visit_date}. Bring valid ID. - {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Renewal Reminder</div>
+                            <div class="template-type sms-type">SMS</div>
+                        </div>
+                        <div class="template-content">
+                            Your pass expires in {days_remaining} days. Renew now at {renewal_link} - {company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="whatsapp-tab">
+                <div class="template-grid">
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Approval WhatsApp</div>
+                            <div class="template-type whatsapp-type">WhatsApp</div>
+                        </div>
+                        <div class="template-content">
+                            ✅ *Visit Request Approved!*
+
+Hello {visitor_name},
+
+Your visit request has been approved!
+
+*Date:* {visit_date}
+*Host:* {host_name}
+
+Please bring a valid ID for verification.
+
+Thank you,
+{company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Rejection Notification</div>
+                            <div class="template-type whatsapp-type">WhatsApp</div>
+                        </div>
+                        <div class="template-content">
+                            ❌ *Visit Request Declined*
+
+Hello {visitor_name},
+
+We regret to inform you that your visit request has been declined.
+
+*Reason:* {rejection_reason}
+
+Please contact {contact_person} for more information.
+
+Thank you,
+{company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-title">Expiry Reminder</div>
+                            <div class="template-type whatsapp-type">WhatsApp</div>
+                        </div>
+                        <div class="template-content">
+                            ⏰ *Pass Expiry Reminder*
+
+Hello {visitor_name},
+
+Your access pass will expire in {days_remaining} days.
+
+Please renew your pass to avoid disruption.
+
+Renew here: {renewal_link}
+
+Thank you,
+{company_name}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-outline edit-template-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-primary test-send-btn"><i class="fas fa-paper-plane"></i> Test Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports & Analytics Section -->
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+                    <p class="section-subtitle">Generate and view data-driven insights with filtering options</p>
+                </div>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <div class="filter-label">Date Range</div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="start-date" class="form-control">
+                        <span style="display: flex; align-items: center;">to</span>
+                        <input type="date" id="end-date" class="form-control">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-label">Station</div>
+                    <select id="station-filter" class="form-control">
+                        <option value="">All Stations</option>
+                        <option value="station1">Main Entrance</option>
+                        <option value="station2">North Gate</option>
+                        <option value="station3">South Gate</option>
+                        <option value="station4">Parking Lot</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-label">Department</div>
+                    <select id="department-filter" class="form-control">
+                        <option value="">All Departments</option>
+                        <option value="hr">Human Resources</option>
+                        <option value="it">IT</option>
+                        <option value="finance">Finance</option>
+                        <option value="operations">Operations</option>
+                        <option value="marketing">Marketing</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-label">Visitor Type</div>
+                    <select id="visitor-type-filter" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="employee">Employee</option>
+                        <option value="contractor">Contractor</option>
+                        <option value="visitor">Visitor</option>
+                        <option value="vendor">Vendor</option>
+                        <option value="guest">Guest</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="align-items: flex-end;">
+                    <button class="btn btn-primary" id="apply-filters-btn" style="width: 100%;"><i class="fas fa-filter"></i> Apply Filters</button>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart">
+                    <div class="chart-header">
+                        <div class="chart-title">Daily Visitor Entries</div>
+                        <div>
+                            <select id="chart-period">
+                                <option>Last 7 Days</option>
+                                <option selected>Last 30 Days</option>
+                                <option>Last 90 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart">
+                    <div class="chart-header">
+                        <div class="chart-title">Visitor Type Distribution</div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="visitorTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-actions">
+                <button class="btn btn-success"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                <button class="btn btn-success"><i class="fas fa-file-excel"></i> Export Excel</button>
+                <button class="btn btn-outline"><i class="fas fa-print"></i> Print Report</button>
+                <button class="btn btn-outline"><i class="fas fa-sync-alt"></i> Refresh Data</button>
+            </div>
+
+            <div class="audit-trail">
+                <h3 class="section-title" style="font-size: 18px; margin-bottom: 15px;"><i class="fas fa-history"></i> Audit Trail</h3>
+                <div class="table-container">
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2023-06-15 10:23:45</td>
+                                <td>john.doe</td>
+                                <td>Edited Email Template</td>
+                                <td>Submission Confirmation</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2023-06-15 09:15:32</td>
+                                <td>jane.smith</td>
+                                <td>Generated Report</td>
+                                <td>Weekly Visitor Analytics</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2023-06-14 16:45:12</td>
+                                <td>mike.jones</td>
+                                <td>Tested SMS Template</td>
+                                <td>Renewal Reminder</td>
+                                <td><span class="status-badge status-warning">Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>2023-06-14 14:30:22</td>
+                                <td>sarah.wilson</td>
+                                <td>Exported Data</td>
+                                <td>Monthly Report PDF</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2023-06-13 11:05:18</td>
+                                <td>robert.brown</td>
+                                <td>Created Template</td>
+                                <td>New WhatsApp Notification</td>
+                                <td><span class="status-badge status-danger">Failed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Communication & Analytics Dashboard &copy; 2023 | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <!-- Edit Template Modal -->
+    <div class="modal" id="edit-template-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Edit Template</div>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Template Name</label>
+                    <input type="text" class="form-control" id="template-name" value="Submission Confirmation">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="template-subject" value="Visit Request Submitted">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message Content</label>
+                    <textarea class="form-control" id="template-content" rows="8">Dear {visitor_name},
+
+Your visit request has been submitted successfully. Your reference number is {reference_number}.
+
+We will notify you once it's approved.
+
+Regards,
+{company_name}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Available Variables</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;">
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{visitor_name}</span>
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{reference_number}</span>
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{visit_date}</span>
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{host_name}</span>
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{company_name}</span>
+                        <span style="background: #e8f4fd; padding: 4px 8px; border-radius: 4px; font-size: 12px;">{days_remaining}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline modal-close">Cancel</button>
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Template saved successfully!</span>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // Modal functionality
+        const editTemplateBtns = document.querySelectorAll('.edit-template-btn');
+        const editTemplateModal = document.getElementById('edit-template-modal');
+        const modalCloseBtns = document.querySelectorAll('.modal-close');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        editTemplateBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                editTemplateModal.style.display = 'flex';
+            });
+        });
+
+        modalCloseBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                editTemplateModal.style.display = 'none';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === editTemplateModal) {
+                editTemplateModal.style.display = 'none';
+            }
+        });
+
+        // Test send buttons
+        document.querySelectorAll('.test-send-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<div class="spinner"></div> Sending...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    toastMessage.textContent = 'Test message sent successfully!';
+                    toast.className = 'toast success show';
+                    
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                    
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                    }, 3000);
+                }, 1500);
+            });
+        });
+
+        // Set default dates for filters
+        const today = new Date();
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(today.getDate() - 7);
+        
+        document.getElementById('start-date').valueAsDate = oneWeekAgo;
+        document.getElementById('end-date').valueAsDate = today;
+
+        // Apply filters button
+        document.getElementById('apply-filters-btn').addEventListener('click', function() {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<div class="spinner"></div> Applying...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                toastMessage.textContent = 'Filters applied successfully!';
+                toast.className = 'toast success show';
+                
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }, 1000);
+        });
+
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Daily Entries Chart
+            const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+            const dailyChart = new Chart(dailyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Visitor Entries',
+                        data: [65, 59, 80, 81, 56, 55, 40],
+                        backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                        borderColor: 'rgba(67, 97, 238, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Visitor Type Chart
+            const visitorTypeCtx = document.getElementById('visitorTypeChart').getContext('2d');
+            const visitorTypeChart = new Chart(visitorTypeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Employees', 'Contractors', 'Visitors', 'Vendors', 'Guests'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.7)',
+                            'rgba(76, 201, 240, 0.7)',
+                            'rgba(247, 37, 133, 0.7)',
+                            'rgba(230, 57, 70, 0.7)',
+                            'rgba(155, 89, 182, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+    </script>
+</body>
+</html>

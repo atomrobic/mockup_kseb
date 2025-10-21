@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Management - DEPMS KSEB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2196F3',
+                        success: '#4CAF50',
+                        warning: '#FFC107',
+                        danger: '#F44336',
+                        info: '#00BCD4',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-16 bg-white shadow-lg">
+            <div class="flex flex-col items-center py-4">
+                <div class="mb-8">
+                    <i class="fas fa-bolt text-primary text-xl"></i>
+                </div>
+                <nav class="flex-1 space-y-4">
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-users"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-id-card"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-primary border-r-2 border-primary">
+                        <i class="fas fa-clipboard-check"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-building"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-shield-alt"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-chart-bar"></i>
+                    </a>
+                    <a href="#" class="block p-3 text-gray-400 hover:text-primary transition-colors">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Station Management</h1>
+                        <p class="text-gray-600">Digital Entry Pass Management System - KSEB</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-primary transition-colors">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white font-semibold">
+                                AD
+                            </div>
+                            <span class="text-gray-700">Admin User</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="p-6">
+                <!-- Header Controls -->
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 space-y-4 lg:space-y-0">
+                    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                        <div class="relative">
+                            <input type="text" placeholder="Search stations, locations..." 
+                                   class="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent w-64">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <select class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>All Regions</option>
+                            <option>Thiruvananthapuram</option>
+                            <option>Kochi</option>
+                            <option>Kozhikode</option>
+                        </select>
+                        <select class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>All Status</option>
+                            <option>Active</option>
+                            <option>Maintenance</option>
+                            <option>Offline</option>
+                        </select>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button class="flex items-center space-x-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                            <i class="fas fa-plus"></i>
+                            <span>Add New Station</span>
+                        </button>
+                        <button class="flex items-center space-x-2 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-download"></i>
+                            <span>Export</span>
+                        </button>
+                        <button class="flex items-center space-x-2 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-map"></i>
+                            <span>Map View</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-gray-600 text-sm font-medium">Total Stations</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">15</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-building text-primary text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-gray-600 text-sm font-medium">Active Today</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">12</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-gray-600 text-sm font-medium">High Traffic</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">3</p>
+                                <span class="text-xs text-warning font-medium">With Alert</span>
+                            </div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-warning text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-gray-600 text-sm font-medium">Maintenance Mode</h3>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">2</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-tools text-danger text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Station Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Station Card 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-blue-500 to-blue-600 relative">
+                            <div class="absolute top-3 right-3">
+                                <span class="bg-success text-white text-xs px-2 py-1 rounded-full">Active</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Idukki Hydro Station</h3>
+                                    <p class="text-gray-600 text-sm">Idukki, Kerala</p>
+                                </div>
+                                <span class="bg-blue-100 text-primary text-xs px-2 py-1 rounded">Hydro</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">12</p>
+                                    <p class="text-xs text-gray-600">Active Visitors</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">45</p>
+                                    <p class="text-xs text-gray-600">Today's Entries</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">3</p>
+                                    <p class="text-xs text-gray-600">Gates</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">50</p>
+                                    <p class="text-xs text-gray-600">Capacity</p>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-white py-2 px-3 rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                                    View Details
+                                </button>
+                                <button class="flex-1 border border-gray-300 py-2 px-3 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                                    Configure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Station Card 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-orange-500 to-orange-600 relative">
+                            <div class="absolute top-3 right-3">
+                                <span class="bg-warning text-white text-xs px-2 py-1 rounded-full">Limited</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Kayamkulam Thermal</h3>
+                                    <p class="text-gray-600 text-sm">Alappuzha, Kerala</p>
+                                </div>
+                                <span class="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded">Thermal</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">8</p>
+                                    <p class="text-xs text-gray-600">Active Visitors</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">32</p>
+                                    <p class="text-xs text-gray-600">Today's Entries</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">2</p>
+                                    <p class="text-xs text-gray-600">Gates</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">40</p>
+                                    <p class="text-xs text-gray-600">Capacity</p>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-white py-2 px-3 rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                                    View Details
+                                </button>
+                                <button class="flex-1 border border-gray-300 py-2 px-3 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                                    Configure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Station Card 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-green-500 to-green-600 relative">
+                            <div class="absolute top-3 right-3">
+                                <span class="bg-danger text-white text-xs px-2 py-1 rounded-full">Maintenance</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Palakkad Wind Farm</h3>
+                                    <p class="text-gray-600 text-sm">Palakkad, Kerala</p>
+                                </div>
+                                <span class="bg-green-100 text-green-600 text-xs px-2 py-1 rounded">Wind</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">0</p>
+                                    <p class="text-xs text-gray-600">Active Visitors</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">0</p>
+                                    <p class="text-xs text-gray-600">Today's Entries</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">1</p>
+                                    <p class="text-xs text-gray-600">Gates</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-2xl font-bold text-gray-800">25</p>
+                                    <p class="text-xs text-gray-600">Capacity</p>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-white py-2 px-3 rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                                    View Details
+                                </button>
+                                <button class="flex-1 border border-gray-300 py-2 px-3 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                                    Configure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Station Detail Modal (Hidden by default) -->
+                <div id="stationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                        <!-- Modal Header -->
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-white">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h2 class="text-2xl font-bold">Idukki Hydro Station</h2>
+                                    <p class="text-blue-100">ID: STN-KSEB-001 | Hydroelectric Power Station</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition-colors">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition-colors">
+                                        <i class="fas fa-toggle-on"></i>
+                                    </button>
+                                    <button class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <button id="closeModal" class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition-colors">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="border-b">
+                            <div class="flex overflow-x-auto">
+                                <button class="tab-button px-6 py-4 border-b-2 border-primary text-primary font-medium">General</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Gates</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Departments</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Restricted Areas</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Facilities</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Safety</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Integrations</button>
+                                <button class="tab-button px-6 py-4 border-b-2 border-transparent hover:text-primary transition-colors">Analytics</button>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="p-6">
+                            <!-- General Information Tab -->
+                            <div class="tab-content active">
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <!-- Basic Details -->
+                                    <div class="space-y-4">
+                                        <h3 class="font-semibold text-lg text-gray-800">Basic Details</h3>
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Station Name</label>
+                                                <input type="text" value="Idukki Hydro Station" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Station Code</label>
+                                                <input type="text" value="STN-KSEB-001" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Station Type</label>
+                                            <select class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                                <option>Hydroelectric</option>
+                                                <option>Thermal</option>
+                                                <option>Solar</option>
+                                                <option>Wind</option>
+                                            </select>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Capacity (MW)</label>
+                                                <input type="text" value="780" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Commissioned</label>
+                                                <input type="date" value="1976-02-12" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Contact Information -->
+                                    <div class="space-y-4">
+                                        <h3 class="font-semibold text-lg text-gray-800">Contact Information</h3>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Station In-charge</label>
+                                            <input type="text" value="Rajesh Kumar" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                                <input type="text" value="+91 9876543210" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                                <input type="email" value="rajesh.kumar@kseb.in" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Control Room</label>
+                                            <input type="text" value="04862 123456" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Operational Details -->
+                                <div class="mt-8 space-y-4">
+                                    <h3 class="font-semibold text-lg text-gray-800">Operational Details</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <div class="border rounded-lg p-4">
+                                            <h4 class="font-medium text-gray-700 mb-2">Working Hours</h4>
+                                            <div class="space-y-1 text-sm">
+                                                <div class="flex justify-between">
+                                                    <span>Mon-Fri</span>
+                                                    <span>08:00 AM - 06:00 PM</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span>Saturday</span>
+                                                    <span>08:00 AM - 02:00 PM</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span>Sunday</span>
+                                                    <span class="text-danger">Closed</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="border rounded-lg p-4">
+                                            <h4 class="font-medium text-gray-700 mb-2">Visitor Capacity</h4>
+                                            <div class="space-y-1 text-sm">
+                                                <div class="flex justify-between">
+                                                    <span>Maximum</span>
+                                                    <span>50 visitors</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span>VIP Quota</span>
+                                                    <span>5 visitors</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span>Contractor</span>
+                                                    <span>20 visitors</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="border rounded-lg p-4">
+                                            <h4 class="font-medium text-gray-700 mb-2">Security Rating</h4>
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between items-center">
+                                                    <span>Safety</span>
+                                                    <span class="bg-success text-white px-2 py-1 rounded text-xs">A</span>
+                                                </div>
+                                                <div class="flex justify-between items-center">
+                                                    <span>Security Level</span>
+                                                    <span class="bg-warning text-white px-2 py-1 rounded text-xs">High</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-3 mt-8 pt-6 border-t">
+                                <button class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                    Cancel
+                                </button>
+                                <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        const stationModal = document.getElementById('stationModal');
+        const closeModal = document.getElementById('closeModal');
+        const viewDetailsButtons = document.querySelectorAll('button:contains("View Details")');
+
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            stationModal.classList.add('hidden');
+        });
+
+        // Open modal when clicking View Details (simplified)
+        document.addEventListener('click', (e) => {
+            if (e.target.textContent === 'View Details' || e.target.parentElement.textContent === 'View Details') {
+                stationModal.classList.remove('hidden');
+            }
+        });
+
+        // Close modal when clicking outside
+        stationModal.addEventListener('click', (e) => {
+            if (e.target === stationModal) {
+                stationModal.classList.add('hidden');
+            }
+        });
+
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach((button, index) => {
+            button.addEventListener('click', () => {
+                // Remove active class from all tabs
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('border-primary', 'text-primary');
+                    btn.classList.add('border-transparent');
+                });
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                // Add active class to clicked tab
+                button.classList.add('border-primary', 'text-primary');
+                button.classList.remove('border-transparent');
+                
+                // Show corresponding content
+                if (tabContents[index]) {
+                    tabContents[index].classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

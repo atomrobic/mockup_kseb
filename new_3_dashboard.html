@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval Workflows - DEPMS KSEB</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2196F3;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #F44336;
+            --info: #00BCD4;
+            --dark: #343a40;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+            --text-primary: #333333;
+            --text-secondary: #6c757d;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --transition: all 0.3s ease;
+            --sidebar-width: 70px;
+        }
+
+        .dark-mode {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border: #444444;
+            --light: #3a3a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            height: 70px;
+            background-color: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-bg);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            z-index: 99;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .sidebar-menu li.active {
+            background-color: rgba(33, 150, 243, 0.1);
+            border-right: 3px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .sidebar-menu li:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-menu li i {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-menu li .tooltip {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: var(--dark);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar-menu li:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Statistics Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-card-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Approval Queue */
+        .approval-queue {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .queue-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .queue-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--light);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .priority-urgent {
+            color: var(--danger);
+        }
+
+        .priority-high {
+            color: var(--warning);
+        }
+
+        .priority-normal {
+            color: var(--success);
+        }
+
+        .user-avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-organization {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .badge-visitor {
+            background-color: rgba(33, 150, 243, 0.2);
+            color: var(--primary);
+        }
+
+        .badge-contractor {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-vip {
+            background-color: rgba(156, 39, 176, 0.2);
+            color: #9c27b0;
+        }
+
+        .badge-employee {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+
+        .risk-low {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+
+        .risk-medium {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+
+        .risk-high {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: var(--danger);
+        }
+
+        .action-buttons-cell {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .action-approve {
+            color: var(--success);
+        }
+
+        .action-reject {
+            color: var(--danger);
+        }
+
+        .action-view {
+            color: var(--primary);
+        }
+
+        .action-forward {
+            color: var(--info);
+        }
+
+        .action-hold {
+            color: var(--warning);
+        }
+
+        /* Workflow Visualizer */
+        .workflow-visualizer {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .visualizer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .visualizer-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--border);
+            z-index: 1;
+        }
+
+        .workflow-step {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            width: 180px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .workflow-step.active {
+            border-color: var(--primary);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+
+        .workflow-step.completed {
+            border-color: var(--success);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .step-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .step-status {
+            margin-top: 5px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: var(--warning);
+        }
+
+        .status-completed {
+            color: var(--success);
+        }
+
+        .status-not-reached {
+            color: var(--text-secondary);
+        }
+
+        /* Workflow Templates */
+        .workflow-templates {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .templates-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .templates-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .template-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .template-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .template-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .template-level {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .level-badge {
+            background-color: var(--primary);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .workflow-steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .workflow-steps::before {
+                display: none;
+            }
+            
+            .workflow-step {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .queue-controls {
+                flex-direction: column;
+            }
+            
+            .template-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-id-card-alt"></i>
+                <h1>Digital Entry Pass Management System (DEPMS) - KSEB</h1>
+            </div>
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-profile">
+                    <div class="user-avatar">AD</div>
+                    <span>Admin User</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <i class="fas fa-tachometer-alt"></i>
+                    <div class="tooltip">Dashboard</div>
+                </li>
+                <li>
+                    <i class="fas fa-users"></i>
+                    <div class="tooltip">User Management</div>
+                </li>
+                <li>
+                    <i class="fas fa-id-card"></i>
+                    <div class="tooltip">Pass Management</div>
+                </li>
+                <li class="active">
+                    <i class="fas fa-clipboard-check"></i>
+                    <div class="tooltip">Approval Workflows</div>
+                </li>
+                <li>
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="tooltip">Security</div>
+                </li>
+                <li>
+                    <i class="fas fa-chart-bar"></i>
+                    <div class="tooltip">Reports</div>
+                </li>
+                <li>
+                    <i class="fas fa-cog"></i>
+                    <div class="tooltip">Settings</div>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h2>Approval Workflows</h2>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" data-tab="dashboard">Workflow Dashboard</div>
+                <div class="tab" data-tab="configuration">Workflow Configuration</div>
+                <div class="tab" data-tab="approvers">Approver Management</div>
+                <div class="tab" data-tab="analytics">Approval Analytics</div>
+            </div>
+
+            <!-- Tab 1: Workflow Dashboard -->
+            <div class="tab-content active" id="dashboard">
+                <!-- Statistics Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Pending Approvals</div>
+                            <div class="stat-card-icon" style="background-color: var(--warning);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">23</div>
+                        <div class="stat-card-trend">
+                            <span>Urgent: 3, High: 8, Normal: 12</span>
+                        </div>
+                        <div class="stat-card-trend">
+                            <span>Oldest: 2 hours ago</span>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: 10px; width: 100%;">
+                            <i class="fas fa-list"></i> Review Queue
+                        </button>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Approval Rate</div>
+                            <div class="stat-card-icon" style="background-color: var(--success);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">87%</div>
+                        <div class="stat-card-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Today</span>
+                        </div>
+                        <div class="stat-card-trend">
+                            <span>Avg. time: 1.2 hours</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Bottlenecks</div>
+                            <div class="stat-card-icon" style="background-color: var(--danger);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">5</div>
+                        <div class="stat-card-trend">
+                            <span>Level 2 approvals > 4 hours</span>
+                        </div>
+                        <div class="stat-card-trend">
+                            <span>3 redirected (officer on leave)</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Auto-Approved</div>
+                            <div class="stat-card-icon" style="background-color: var(--info);">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">45</div>
+                        <div class="stat-card-trend">
+                            <span>Today</span>
+                        </div>
+                        <div class="stat-card-trend">
+                            <span>Confidence: 95%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Queue -->
+                <div class="approval-queue">
+                    <div class="queue-header">
+                        <div class="queue-title">Approval Queue</div>
+                        <div class="queue-controls">
+                            <select class="btn btn-outline">
+                                <option>All Priorities</option>
+                                <option>Urgent</option>
+                                <option>High</option>
+                                <option>Normal</option>
+                            </select>
+                            <select class="btn btn-outline">
+                                <option>All Levels</option>
+                                <option>Level 1</option>
+                                <option>Level 2</option>
+                                <option>Final</option>
+                            </select>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Priority</th>
+                                <th>Pass Details</th>
+                                <th>Current Level</th>
+                                <th>Requested For</th>
+                                <th>Risk Score</th>
+                                <th>Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="priority-urgent">
+                                        <i class="fas fa-circle"></i> Urgent
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar-small">RS</div>
+                                        <div class="user-details">
+                                            <div class="user-name">PASS-2023-00123</div>
+                                            <div class="user-organization">Rajesh Sharma</div>
+                                            <div><span class="badge badge-vip">VIP Pass</span></div>
+                                            <div class="user-organization">Meeting with MD</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>Level 1: Security</div>
+                                    <div class="user-organization">Priya Kumar</div>
+                                    <div class="user-organization">Waiting: 45 min</div>
+                                </td>
+                                <td>
+                                    <div>Today, 10:00 AM</div>
+                                    <div class="user-organization">Main Gate</div>
+                                    <div class="user-organization">Executive Block</div>
+                                </td>
+                                <td>
+                                    <span class="badge risk-low">Low</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons-cell">
+                                        <div class="action-btn action-approve" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </div>
+                                        <div class="action-btn action-reject" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                        <div class="action-btn action-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </div>
+                                        <div class="action-btn action-forward" title="Forward">
+                                            <i class="fas fa-share"></i>
+                                        </div>
+                                        <div class="action-btn action-hold" title="Hold">
+                                            <i class="fas fa-pause"></i>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="priority-high">
+                                        <i class="fas fa-circle"></i> High
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar-small">PK</div>
+                                        <div class="user-details">
+                                            <div class="user-name">PASS-2023-00124</div>
+                                            <div class="user-organization">Priya Kumar</div>
+                                            <div><span class="badge badge-contractor">Contractor Pass</span></div>
+                                            <div class="user-organization">Electrical maintenance</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>Level 2: Department HOD</div>
+                                    <div class="user-organization">Anil Menon</div>
+                                    <div class="user-organization">Waiting: 3.2 hours</div>
+                                </td>
+                                <td>
+                                    <div>Today, 08:30 AM</div>
+                                    <div class="user-organization">South Gate</div>
+                                    <div class="user-organization">Electrical Dept</div>
+                                </td>
+                                <td>
+                                    <span class="badge risk-medium">Medium</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons-cell">
+                                        <div class="action-btn action-approve" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </div>
+                                        <div class="action-btn action-reject" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                        <div class="action-btn action-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </div>
+                                        <div class="action-btn action-forward" title="Forward">
+                                            <i class="fas fa-share"></i>
+                                        </div>
+                                        <div class="action-btn action-hold" title="Hold">
+                                            <i class="fas fa-pause"></i>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Workflow Visualizer -->
+                <div class="workflow-visualizer">
+                    <div class="visualizer-header">
+                        <div class="visualizer-title">Workflow Visualizer - Contractor Pass</div>
+                        <div class="queue-controls">
+                            <select class="btn btn-outline">
+                                <option>Contractor Pass</option>
+                                <option>Visitor Pass</option>
+                                <option>VIP Pass</option>
+                                <option>Employee Pass</option>
+                                <option>Vehicle Pass</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="workflow-steps">
+                        <div class="workflow-step completed">
+                            <div class="step-title">Requested</div>
+                            <div class="step-details">Today, 08:30 AM</div>
+                            <div class="step-status status-completed">Completed</div>
+                        </div>
+                        <div class="workflow-step active">
+                            <div class="step-title">Level 1: Security</div>
+                            <div class="step-details">Priya Kumar</div>
+                            <div class="step-details">Status: Pending</div>
+                            <div class="step-details">Waiting: 45 min</div>
+                            <div class="step-status status-pending">Current Stage</div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-title">Level 2: Dept HOD</div>
+                            <div class="step-details">Anil Menon</div>
+                            <div class="step-details">Status: Not reached</div>
+                            <div class="step-status status-not-reached">Pending</div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-title">Final: Station In-charge</div>
+                            <div class="step-details">Sanjay Krishnan</div>
+                            <div class="step-details">Status: Not reached</div>
+                            <div class="step-status status-not-reached">Pending</div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-title">Approved</div>
+                            <div class="step-details">Final Status</div>
+                            <div class="step-status status-not-reached">Not Reached</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Workflow Configuration -->
+            <div class="tab-content" id="configuration">
+                <div class="workflow-templates">
+                    <div class="templates-header">
+                        <div class="templates-title">Workflow Templates</div>
+                        <button class="btn btn-success">
+                            <i class="fas fa-plus"></i> Create New Workflow
+                        </button>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-name">Visitor Pass (Regular)</div>
+                            <div class="template-actions">
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-copy"></i> Clone
+                                </button>
+                                <button class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="template-details">
+                            <div><strong>Approval Levels:</strong> Single level</div>
+                            <div><strong>Approver:</strong> Station Security Officer</div>
+                            <div><strong>Auto-approve if:</strong> First-time visitor, Valid ID</div>
+                            <div><strong>SLA:</strong> 2 hours</div>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-name">Contractor Pass</div>
+                            <div class="template-actions">
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-copy"></i> Clone
+                                </button>
+                                <button class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="template-details">
+                            <div><strong>Approval Levels:</strong> Three levels</div>
+                            <div class="template-level">
+                                <span class="level-badge">1</span>
+                                <span>Security Officer</span>
+                            </div>
+                            <div class="template-level">
+                                <span class="level-badge">2</span>
+                                <span>Department HOD</span>
+                            </div>
+                            <div class="template-level">
+                                <span class="level-badge">3</span>
+                                <span>Station In-charge</span>
+                            </div>
+                            <div><strong>SLA:</strong> 4 hours</div>
+                        </div>
+                    </div>
+
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-name">VIP Pass</div>
+                            <div class="template-actions">
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-copy"></i> Clone
+                                </button>
+                                <button class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="template-details">
+                            <div><strong>Approval Levels:</strong> Two levels (expedited)</div>
+                            <div class="template-level">
+                                <span class="level-badge">1</span>
+                                <span>Security Officer</span>
+                            </div>
+                            <div class="template-level">
+                                <span class="level-badge">2</span>
+                                <span>Station In-charge</span>
+                            </div>
+                            <div><strong>Priority:</strong> High</div>
+                            <div><strong>SLA:</strong> 1 hour</div>
+                            <div><strong>Auto-notify:</strong> Senior management</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Approval Analytics -->
+            <div class="tab-content" id="analytics">
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Approval Funnel</div>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                        <div class="chart">
+                            <canvas id="approvalFunnelChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Approval Time Analysis</div>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                        <div class="chart">
+                            <canvas id="approvalTimeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Rejection Reasons</div>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                        <div class="chart">
+                            <canvas id="rejectionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">SLA Compliance</div>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                        <div class="chart">
+                            <canvas id="slaChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Tab functionality
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Charts
+        // Approval Funnel Chart
+        const funnelCtx = document.getElementById('approvalFunnelChart').getContext('2d');
+        new Chart(funnelCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Submitted', 'Level 1', 'Level 2', 'Final', 'Approved'],
+                datasets: [{
+                    label: 'Approval Funnel',
+                    data: [100, 90, 85, 80, 80],
+                    backgroundColor: [
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(76, 175, 80, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(76, 175, 80, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Percentage'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Approval Time Chart
+        const timeCtx = document.getElementById('approvalTimeChart').getContext('2d');
+        new Chart(timeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Level 1', 'Level 2', 'Level 3', 'Final'],
+                datasets: [{
+                    label: 'Average Time (hours)',
+                    data: [0.8, 1.5, 0.7, 0.5],
+                    backgroundColor: 'rgba(255, 193, 7, 0.7)',
+                    borderColor: 'rgba(255, 193, 7, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Hours'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Rejection Chart
+        const rejectionCtx = document.getElementById('rejectionChart').getContext('2d');
+        new Chart(rejectionCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Invalid ID', 'No Appointment', 'Security Risk', 'Incomplete Info', 'Other'],
+                datasets: [{
+                    data: [35, 25, 20, 15, 5],
+                    backgroundColor: [
+                        'rgba(244, 67, 54, 0.7)',
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(156, 39, 176, 0.7)',
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(158, 158, 158, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(244, 67, 54, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(156, 39, 176, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(158, 158, 158, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // SLA Chart
+        const slaCtx = document.getElementById('slaChart').getContext('2d');
+        new Chart(slaCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Within SLA', 'Near SLA', 'Breached SLA'],
+                datasets: [{
+                    data: [75, 15, 10],
+                    backgroundColor: [
+                        'rgba(76, 175, 80, 0.7)',
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(244, 67, 54, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(76, 175, 80, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(244, 67, 54, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+</body>
+</html>
